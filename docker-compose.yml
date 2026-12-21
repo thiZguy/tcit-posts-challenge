@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: posts
+      POSTGRES_PASSWORD: posts
+      POSTGRES_DB: posts
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbData:/var/lib/postgresql/data
+      # Solo corre la primera vez que se crea el volumen.
+      - ./server/db/createTestDb.sql:/docker-entrypoint-initdb.d/createTestDb.sql:ro
+    healthcheck:
+      # Por TCP: el servidor temporal de inicialización solo escucha en el socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U posts -d posts"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  dbData:
